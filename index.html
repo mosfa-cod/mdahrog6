@@ -1,0 +1,1341 @@
+ <!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>LingoQuest ✨ عالم الكلمات السحري</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@300..700&family=Changa:wght@400;700;900&family=Tajawal:wght@400;700;900&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --sky: #38bdf8;
+      --gold: #fbbf24;
+      --coral: #fb923c;
+      --mint: #34d399;
+      --purple: #a78bfa;
+      --pink: #f472b6;
+      --bg: #f0f9ff;
+    }
+    * { box-sizing: border-box; }
+    body {
+      font-family: 'Fredoka', 'Changa', 'Tajawal', sans-serif;
+      background: var(--bg);
+      overflow-x: hidden;
+      min-height: 100vh;
+    }
+
+    /* ====== ANIMATED BG BLOBS ====== */
+    .blob-bg {
+      position: fixed; inset: 0; overflow: hidden; z-index: 0; pointer-events: none;
+    }
+    .blob {
+      position: absolute; border-radius: 50%; filter: blur(80px); opacity: 0.18;
+      animation: blobMove 14s ease-in-out infinite alternate;
+    }
+    .blob1 { width: 500px; height: 500px; background: #38bdf8; top: -100px; left: -100px; animation-duration: 16s; }
+    .blob2 { width: 400px; height: 400px; background: #fbbf24; bottom: -80px; right: -80px; animation-duration: 12s; animation-delay: -4s; }
+    .blob3 { width: 350px; height: 350px; background: #a78bfa; top: 40%; left: 50%; animation-duration: 18s; animation-delay: -8s; }
+    @keyframes blobMove {
+      0% { transform: translate(0,0) scale(1); }
+      100% { transform: translate(60px, 40px) scale(1.12); }
+    }
+
+    /* ====== HEADER ====== */
+    .logo-glow { text-shadow: 0 0 40px rgba(56,189,248,0.5), 0 0 80px rgba(251,191,36,0.3); }
+    .rainbow-text {
+      background: linear-gradient(135deg, #ef4444, #f97316, #eab308, #22c55e, #3b82f6, #8b5cf6);
+      background-clip: text; -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-size: 200% 200%;
+      animation: rainbowShift 4s linear infinite;
+    }
+    @keyframes rainbowShift { 0%{background-position:0%} 100%{background-position:200%} }
+
+    /* ====== NAV TABS ====== */
+    .tab-bar {
+      background: rgba(255,255,255,0.85);
+      backdrop-filter: blur(20px);
+      border: 3px solid rgba(255,255,255,0.9);
+      box-shadow: 0 8px 32px rgba(56,189,248,0.15);
+    }
+    .tab-btn {
+      transition: all 0.3s cubic-bezier(.175,.885,.32,1.275);
+      position: relative; overflow: hidden;
+    }
+    .tab-btn.active {
+      transform: scale(1.05);
+      box-shadow: 0 6px 20px rgba(0,0,0,0.15);
+    }
+    .tab-btn::after {
+      content: ''; position: absolute; inset: 0;
+      background: white; opacity: 0; transition: opacity 0.2s;
+    }
+    .tab-btn:hover::after { opacity: 0.1; }
+
+    /* ====== XP BAR ====== */
+    .xp-bar-track { background: rgba(255,255,255,0.4); border-radius: 999px; overflow: hidden; }
+    .xp-bar-fill {
+      height: 100%; border-radius: 999px;
+      background: linear-gradient(90deg, #fbbf24, #f97316);
+      transition: width 1s cubic-bezier(.175,.885,.32,1.275);
+      position: relative; overflow: hidden;
+    }
+    .xp-bar-fill::after {
+      content: ''; position: absolute; top: 0; left: -100%; width: 60%; height: 100%;
+      background: linear-gradient(90deg, transparent, rgba(255,255,255,0.5), transparent);
+      animation: shimmer 2s infinite;
+    }
+    @keyframes shimmer { to { left: 200%; } }
+
+    /* ====== CARDS ====== */
+    .kid-card {
+      border-bottom: 6px solid rgba(0,0,0,0.08);
+      transition: all 0.35s cubic-bezier(.175,.885,.32,1.275);
+    }
+    .kid-card:hover { transform: translateY(-6px) scale(1.02); }
+    .glass-card {
+      background: rgba(255,255,255,0.85);
+      backdrop-filter: blur(16px);
+      border: 3px solid rgba(255,255,255,0.9);
+    }
+
+    /* ====== BUTTONS ====== */
+    .btn-bounce { transition: all 0.2s cubic-bezier(.175,.885,.32,1.275); }
+    .btn-bounce:hover { transform: scale(1.08); }
+    .btn-bounce:active { transform: scale(0.95); }
+
+    /* ====== BADGE / ACHIEVEMENT ====== */
+    .badge {
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 6px 16px; border-radius: 999px;
+      font-weight: 800; font-size: 14px;
+      box-shadow: 0 3px 10px rgba(0,0,0,0.1);
+    }
+
+    /* ====== ANIMATIONS ====== */
+    @keyframes float { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-18px)} }
+    @keyframes spinSlow { from{transform:rotate(0)} to{transform:rotate(360deg)} }
+    @keyframes popIn { 0%{opacity:0;transform:scale(0.5)} 100%{opacity:1;transform:scale(1)} }
+    @keyframes slideUp { 0%{opacity:0;transform:translateY(30px)} 100%{opacity:1;transform:translateY(0)} }
+    @keyframes wiggle { 0%,100%{transform:rotate(-3deg)} 50%{transform:rotate(3deg)} }
+    .animate-float { animation: float 4s ease-in-out infinite; }
+    .animate-spin-slow { animation: spinSlow 12s linear infinite; }
+    .animate-pop { animation: popIn 0.5s cubic-bezier(.175,.885,.32,1.275) both; }
+    .animate-slide-up { animation: slideUp 0.5s ease both; }
+    .animate-wiggle { animation: wiggle 0.5s ease infinite; }
+
+    /* ====== CONFETTI ====== */
+    .confetti-piece {
+      position: fixed; top: -20px; width: 12px; height: 12px;
+      border-radius: 2px; opacity: 0; pointer-events: none; z-index: 9999;
+      animation: confettiFall 2.5s ease-in forwards;
+    }
+    @keyframes confettiFall {
+      0% { opacity: 1; transform: translateY(0) rotate(0deg); }
+      100% { opacity: 0; transform: translateY(110vh) rotate(720deg); }
+    }
+
+    /* ====== STORY CARD ====== */
+    .story-card {
+      background: linear-gradient(135deg, #fef3c7, #fde68a);
+      border: 4px solid #fbbf24;
+      border-radius: 2rem;
+      transition: all 0.3s ease;
+      cursor: pointer;
+    }
+    .story-card:hover { transform: translateY(-8px) rotate(1deg); box-shadow: 0 20px 40px rgba(251,191,36,0.3); }
+
+    /* ====== SETTINGS PANEL ====== */
+    .settings-panel {
+      position: fixed; top: 0; right: 0; height: 100%; width: 320px;
+      background: white; z-index: 200;
+      box-shadow: -10px 0 40px rgba(0,0,0,0.1);
+      transform: translateX(100%);
+      transition: transform 0.4s cubic-bezier(.175,.885,.32,1.275);
+      padding: 2rem; overflow-y: auto;
+    }
+    .settings-panel.open { transform: translateX(0); }
+
+    /* ====== FEEDBACK OVERLAY ====== */
+    .feedback-overlay {
+      position: fixed; inset: 0; z-index: 300;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      animation: popIn 0.3s ease both;
+    }
+
+    /* ====== STARS ====== */
+    .star-filled { color: #fbbf24; filter: drop-shadow(0 0 6px #fbbf24); }
+
+    /* ====== INPUT ====== */
+    .magic-input {
+      background: rgba(240,249,255,0.8);
+      border: 3px solid #e0f2fe;
+      border-radius: 2rem;
+      outline: none;
+      font-family: 'Fredoka', 'Tajawal', sans-serif;
+      font-size: 1.4rem;
+      font-weight: 700;
+      transition: border-color 0.3s, box-shadow 0.3s;
+    }
+    .magic-input:focus {
+      border-color: #38bdf8;
+      box-shadow: 0 0 0 4px rgba(56,189,248,0.2);
+    }
+
+    /* ====== LEVEL BADGE ====== */
+    .level-ring {
+      width: 60px; height: 60px; border-radius: 50%;
+      background: conic-gradient(#fbbf24 var(--pct, 0%), #e5e7eb 0%);
+      display: flex; align-items: center; justify-content: center;
+      position: relative;
+    }
+    .level-ring::before {
+      content: ''; position: absolute; inset: 6px;
+      background: white; border-radius: 50%;
+    }
+
+    /* Word History chips */
+    .word-chip {
+      display: inline-flex; align-items: center; gap: 4px;
+      background: #e0f2fe; color: #0369a1;
+      padding: 4px 14px; border-radius: 999px;
+      font-weight: 700; font-size: 14px; cursor: pointer;
+      transition: all 0.2s;
+    }
+    .word-chip:hover { background: #38bdf8; color: white; transform: scale(1.05); }
+
+    /* ====== QUIZ OPTION ====== */
+    .quiz-opt {
+      background: #f0f9ff; border: 3px solid #e0f2fe;
+      border-radius: 1.5rem; padding: 1.2rem 1.5rem;
+      font-size: 1.3rem; font-weight: 700; color: #0369a1;
+      cursor: pointer; transition: all 0.25s ease;
+      text-align: center;
+    }
+    .quiz-opt:hover { background: #38bdf8; color: white; border-color: #38bdf8; transform: scale(1.04); }
+    .quiz-opt.correct { background: #22c55e; color: white; border-color: #22c55e; transform: scale(1.06); }
+    .quiz-opt.wrong { background: #ef4444; color: white; border-color: #ef4444; transform: scale(0.97); }
+
+    /* ====== RESPONSIVE ====== */
+    @media (max-width: 640px) {
+      h1 { font-size: 3rem !important; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- ANIMATED BG -->
+<div class="blob-bg">
+  <div class="blob blob1"></div>
+  <div class="blob blob2"></div>
+  <div class="blob blob3"></div>
+  <!-- Decorative floating emojis -->
+  <div style="position:absolute;top:8%;left:5%;font-size:3rem;opacity:0.12;animation:float 6s ease-in-out infinite">🌟</div>
+  <div style="position:absolute;top:20%;right:4%;font-size:2.5rem;opacity:0.1;animation:float 5s ease-in-out infinite 1s">🎈</div>
+  <div style="position:absolute;bottom:25%;left:3%;font-size:2rem;opacity:0.1;animation:float 7s ease-in-out infinite 2s">🦋</div>
+  <div style="position:absolute;bottom:15%;right:5%;font-size:3rem;opacity:0.1;animation:float 5.5s ease-in-out infinite 0.5s">🌈</div>
+</div>
+
+<!-- SETTINGS PANEL -->
+<div class="settings-panel" id="settingsPanel">
+  <div class="flex items-center justify-between mb-8">
+    <h2 class="text-2xl font-black text-sky-600">⚙️ الإعدادات</h2>
+    <button onclick="toggleSettings()" class="p-2 rounded-full bg-gray-100 hover:bg-red-100 text-gray-400 hover:text-red-500 transition-colors">✕</button>
+  </div>
+  <div class="space-y-6">
+    <div>
+      <label class="block text-sm font-bold text-gray-500 mb-2">🔑 Gemini API Key</label>
+      <input id="geminiKey" type="password" placeholder="AIza..." class="w-full p-3 rounded-xl border-2 border-gray-100 focus:border-sky-300 outline-none text-sm font-mono" />
+    </div>
+    <div>
+      <label class="block text-sm font-bold text-gray-500 mb-2">🤖 Claude API Key</label>
+      <input id="claudeKey" type="password" placeholder="sk-ant-..." class="w-full p-3 rounded-xl border-2 border-gray-100 focus:border-purple-300 outline-none text-sm font-mono" />
+    </div>
+    <div>
+      <label class="block text-sm font-bold text-gray-500 mb-2">🤖 AI الافتراضي</label>
+      <select id="aiProvider" class="w-full p-3 rounded-xl border-2 border-gray-100 outline-none font-bold text-gray-700">
+        <option value="gemini">✨ Gemini (Google)</option>
+        <option value="claude">🤖 Claude (Anthropic)</option>
+        <option value="auto">⚡ تلقائي (أسرع)</option>
+      </select>
+    </div>
+    <div>
+      <label class="block text-sm font-bold text-gray-500 mb-2">🔊 سرعة الصوت</label>
+      <input type="range" id="speechSpeed" min="0.5" max="2" step="0.1" value="1" class="w-full accent-sky-500" />
+    </div>
+    <button onclick="saveSettings()" class="w-full bg-gradient-to-r from-sky-400 to-blue-500 text-white font-black text-lg py-4 rounded-2xl shadow-lg btn-bounce">💾 حفظ الإعدادات</button>
+    <button onclick="resetXP()" class="w-full bg-gray-100 text-gray-500 font-bold py-3 rounded-2xl hover:bg-red-50 hover:text-red-500 transition-colors">🗑️ إعادة تعيين النقاط</button>
+  </div>
+  <div class="mt-8 pt-6 border-t border-gray-100 text-center text-xs text-gray-300 font-bold">LingoQuest v2.0 by Mostafa</div>
+</div>
+<div id="settingsOverlay" onclick="toggleSettings()" class="hidden fixed inset-0 bg-black/30 z-[190] backdrop-blur-sm"></div>
+
+<!-- MAIN APP -->
+<div id="app" class="relative z-10 pb-24">
+
+  <!-- HEADER -->
+  <header class="text-center pt-10 pb-6 px-4 relative">
+    <!-- Settings Button -->
+    <button onclick="toggleSettings()" class="absolute top-8 left-4 p-3 bg-white/80 rounded-2xl shadow-md btn-bounce text-gray-400 hover:text-sky-500 transition-colors" title="الإعدادات">
+      ⚙️
+    </button>
+
+    <!-- XP Badge top right -->
+    <div class="absolute top-8 right-4 flex flex-col items-end gap-2" id="xpBadge">
+      <div class="flex items-center gap-2 bg-white/90 rounded-2xl px-4 py-2 shadow-md">
+        <span class="text-lg font-black text-yellow-500" id="headerXP">0 XP</span>
+        <span class="text-xl">⭐</span>
+      </div>
+      <div class="flex items-center gap-2 bg-white/90 rounded-2xl px-3 py-1 shadow-sm">
+        <span class="text-sm font-black text-orange-400" id="streakCount">🔥 0 يوم</span>
+      </div>
+    </div>
+
+    <div class="inline-flex items-center gap-4 mb-3">
+      <span class="text-4xl animate-spin-slow inline-block">⭐</span>
+      <h1 class="text-6xl md:text-7xl font-black logo-glow tracking-tight">
+        <span class="text-sky-500">LINGO</span><span class="text-yellow-400">QUEST</span>
+      </h1>
+      <span class="text-4xl animate-spin-slow inline-block" style="animation-direction:reverse">⭐</span>
+    </div>
+    <p class="text-sky-600 text-xl font-extrabold">حيث تصبح كل كلمة <span class="bg-yellow-200 px-2 rounded-lg">مغامرة سحرية!</span> 🚀</p>
+
+    <!-- XP Bar -->
+    <div class="max-w-xs mx-auto mt-4">
+      <div class="flex justify-between text-xs font-bold text-sky-400 mb-1">
+        <span id="levelLabel">المستوى 1</span>
+        <span id="xpLabel">0 / 100 XP</span>
+      </div>
+      <div class="xp-bar-track h-3">
+        <div class="xp-bar-fill h-3" id="xpBarFill" style="width:0%"></div>
+      </div>
+    </div>
+  </header>
+
+  <!-- ACHIEVEMENT TOAST -->
+  <div id="achievementToast" class="hidden fixed top-6 left-1/2 -translate-x-1/2 z-[400] animate-pop">
+    <div class="bg-gradient-to-r from-yellow-400 to-orange-400 text-white rounded-3xl px-8 py-4 shadow-2xl flex items-center gap-3">
+      <span class="text-3xl" id="toastIcon">🏆</span>
+      <div>
+        <p class="font-black text-lg" id="toastTitle">إنجاز جديد!</p>
+        <p class="text-sm opacity-90" id="toastMsg">رائع!</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- NAV TABS -->
+  <nav class="max-w-2xl mx-auto px-4 mb-8">
+    <div class="tab-bar rounded-[2.5rem] p-2 flex gap-2">
+      <button onclick="switchTab('dict')" id="tab-dict" class="tab-btn active flex-1 flex items-center justify-center gap-2 py-4 rounded-[2rem] font-black text-lg bg-gradient-to-r from-sky-400 to-blue-500 text-white">
+        📖 القاموس
+      </button>
+      <button onclick="switchTab('game')" id="tab-game" class="tab-btn flex-1 flex items-center justify-center gap-2 py-4 rounded-[2rem] font-black text-lg text-yellow-400 hover:bg-yellow-50">
+        🎮 الألعاب
+      </button>
+      <button onclick="switchTab('stories')" id="tab-stories" class="tab-btn flex-1 flex items-center justify-center gap-2 py-4 rounded-[2rem] font-black text-lg text-purple-400 hover:bg-purple-50">
+        📚 القصص
+      </button>
+      <button onclick="switchTab('progress')" id="tab-progress" class="tab-btn flex-1 flex items-center justify-center gap-2 py-4 rounded-[2rem] font-black text-lg text-pink-400 hover:bg-pink-50">
+        🏆 تقدمي
+      </button>
+    </div>
+  </nav>
+
+  <!-- MAIN CONTENT AREA -->
+  <main class="max-w-5xl mx-auto px-4">
+
+    <!-- ===== DICTIONARY TAB ===== -->
+    <div id="view-dict" class="animate-slide-up">
+      <div class="glass-card rounded-[3rem] p-6 md:p-10 shadow-2xl">
+        <h2 class="text-3xl font-black text-center mb-8 flex items-center justify-center gap-3">
+          <span class="animate-wiggle inline-block">✨</span>
+          <span class="rainbow-text">مستكشف الكلمات السحري</span>
+          <span class="animate-wiggle inline-block" style="animation-delay:0.25s">🔍</span>
+        </h2>
+
+        <!-- Search Bar -->
+        <div class="flex gap-3 mb-4">
+          <div class="relative flex-1">
+            <input id="dictInput" type="text" placeholder="اكتب كلمة أو جملة بالعربي أو الإنجليزي..." class="magic-input w-full py-5 px-7 pl-16" onkeydown="if(event.key==='Enter') lookupWord()" />
+            <button onclick="startVoice()" id="voiceBtn" class="absolute left-4 top-1/2 -translate-y-1/2 w-10 h-10 rounded-full bg-sky-100 text-sky-500 hover:bg-sky-200 flex items-center justify-center text-xl transition-all">🎤</button>
+          </div>
+          <button onclick="lookupWord()" class="bg-gradient-to-r from-sky-400 to-blue-500 text-white px-8 rounded-[2rem] shadow-xl btn-bounce flex items-center gap-2 font-black text-lg">
+            <span id="searchIcon">🔍</span>
+          </button>
+        </div>
+
+        <!-- Quick suggestions -->
+        <div class="flex flex-wrap gap-2 mb-8" id="suggestions">
+          <span class="text-sm font-bold text-gray-400">جرب:</span>
+          <button onclick="quickLookup('apple')" class="word-chip">apple 🍎</button>
+          <button onclick="quickLookup('dog')" class="word-chip">dog 🐕</button>
+          <button onclick="quickLookup('happy')" class="word-chip">happy 😊</button>
+          <button onclick="quickLookup('school')" class="word-chip">school 🏫</button>
+          <button onclick="quickLookup('butterfly')" class="word-chip">butterfly 🦋</button>
+        </div>
+
+        <!-- Loading State -->
+        <div id="dictLoading" class="hidden text-center py-16">
+          <div class="relative w-24 h-24 mx-auto mb-6">
+            <div class="w-24 h-24 border-8 border-sky-100 border-t-sky-500 rounded-full animate-spin"></div>
+            <span class="absolute inset-0 flex items-center justify-center text-3xl">🎩</span>
+          </div>
+          <p class="text-2xl font-black text-sky-500 animate-pulse">جاري السحب من قبعة المعرفة...</p>
+          <p class="text-gray-400 font-bold mt-2" id="aiProviderLabel">باستخدام Gemini ✨</p>
+        </div>
+
+        <!-- Result -->
+        <div id="dictResult" class="hidden">
+          <div class="grid md:grid-cols-2 gap-8">
+            <!-- Image -->
+            <div class="bg-gradient-to-br from-yellow-50 to-orange-50 rounded-[2.5rem] p-6 flex items-center justify-center border-4 border-dashed border-orange-200 min-h-[280px] group">
+              <img id="wordImage" src="" alt="" class="w-full max-w-[280px] rounded-[2rem] shadow-2xl transition-transform duration-500 group-hover:scale-105 group-hover:rotate-2 hidden" />
+              <div id="imgLoading" class="text-center">
+                <div class="text-6xl animate-bounce mb-3">🎨</div>
+                <p class="text-orange-400 font-bold">جاري رسم الصورة...</p>
+              </div>
+            </div>
+
+            <!-- Word Info -->
+            <div class="space-y-5">
+              <!-- English -->
+              <div class="bg-white p-6 rounded-[2rem] kid-card border-2 border-sky-50 shadow-lg relative">
+                <div class="absolute -top-3 -right-3 bg-sky-500 text-white text-xs font-black px-3 py-1 rounded-full">EN</div>
+                <div class="flex items-center justify-end gap-4">
+                  <button onclick="speakWord('en')" class="p-4 rounded-full bg-yellow-400 text-white hover:bg-yellow-500 shadow-lg btn-bounce text-xl">🔊</button>
+                  <div class="text-right">
+                    <h3 class="text-5xl font-black text-sky-600 uppercase tracking-tight" id="wordEN">—</h3>
+                    <p class="text-gray-400 font-bold text-lg" id="phoneticWord"></p>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Arabic -->
+              <div class="bg-white p-6 rounded-[2rem] kid-card border-2 border-orange-50 shadow-lg relative">
+                <div class="absolute -top-3 -right-3 bg-orange-500 text-white text-xs font-black px-3 py-1 rounded-full">AR</div>
+                <div class="flex items-center justify-end gap-4">
+                  <button onclick="speakWord('ar')" class="p-4 rounded-full bg-orange-400 text-white hover:bg-orange-500 shadow-lg btn-bounce text-xl">🔊</button>
+                  <h3 class="text-4xl font-black text-gray-700" id="wordAR">—</h3>
+                </div>
+              </div>
+
+              <!-- Example -->
+              <div class="bg-gradient-to-r from-green-50 to-emerald-50 p-6 rounded-[2rem] border-4 border-white shadow-xl relative overflow-hidden">
+                <div class="flex items-start justify-end gap-3">
+                  <div class="flex-1 text-right">
+                    <p class="text-xl font-bold text-gray-800 mb-1" id="exEN">—</p>
+                    <p class="text-lg text-green-700 font-extrabold" id="exAR">—</p>
+                  </div>
+                  <button onclick="speakExample()" class="p-3 bg-green-400 text-white rounded-xl shadow-md btn-bounce text-lg">🔊</button>
+                </div>
+              </div>
+
+              <!-- Fun Fact -->
+              <div id="funFactBox" class="hidden bg-gradient-to-r from-purple-50 to-pink-50 p-5 rounded-[2rem] border-4 border-white shadow-lg">
+                <p class="text-purple-600 font-black text-lg mb-1">💡 هل تعلم؟</p>
+                <p class="text-gray-700 font-bold" id="funFact">—</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Word History -->
+          <div class="mt-8 pt-6 border-t-2 border-dashed border-sky-100" id="historySection">
+            <p class="text-sm font-black text-gray-400 mb-3 text-right">📜 الكلمات السابقة:</p>
+            <div class="flex flex-wrap gap-2 justify-end" id="wordHistory"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===== GAMES TAB ===== -->
+    <div id="view-game" class="hidden animate-slide-up">
+
+      <!-- Level Select -->
+      <div id="levelSelect" class="text-center">
+        <h2 class="text-4xl font-black text-sky-600 mb-3">🎮 اختر مستواك</h2>
+        <p class="text-gray-400 font-bold mb-10">كل مستوى = نقاط أكثر! 🌟</p>
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+          <button onclick="startGame('EASY')" class="group glass-card rounded-[2.5rem] p-10 shadow-xl kid-card btn-bounce border-4 border-green-100">
+            <div class="text-7xl mb-4 group-hover:animate-bounce">🐣</div>
+            <h3 class="text-3xl font-black text-green-600 mb-2">سهل</h3>
+            <p class="text-gray-400 font-bold mb-4">كلمات ومعاني بسيطة</p>
+            <div class="badge bg-green-100 text-green-700">+10 XP / سؤال</div>
+          </button>
+          <button onclick="startGame('MEDIUM')" class="group glass-card rounded-[2.5rem] p-10 shadow-xl kid-card btn-bounce border-4 border-yellow-100">
+            <div class="text-7xl mb-4 group-hover:animate-bounce">🚀</div>
+            <h3 class="text-3xl font-black text-yellow-600 mb-2">متوسط</h3>
+            <p class="text-gray-400 font-bold mb-4">جمل وتعبيرات</p>
+            <div class="badge bg-yellow-100 text-yellow-700">+20 XP / سؤال</div>
+          </button>
+          <button onclick="startGame('HARD')" class="group glass-card rounded-[2.5rem] p-10 shadow-xl kid-card btn-bounce border-4 border-pink-100">
+            <div class="text-7xl mb-4 group-hover:animate-bounce">🦁</div>
+            <h3 class="text-3xl font-black text-pink-600 mb-2">صعب</h3>
+            <p class="text-gray-400 font-bold mb-4">قواعد وتحدي</p>
+            <div class="badge bg-pink-100 text-pink-700">+30 XP / سؤال</div>
+          </button>
+        </div>
+      </div>
+
+      <!-- Loading Quiz -->
+      <div id="quizLoading" class="hidden text-center py-24">
+        <div class="text-8xl animate-bounce mb-6">🎲</div>
+        <p class="text-3xl font-black text-sky-500 animate-pulse">نحضر التحدي الممتع...</p>
+      </div>
+
+      <!-- Quiz in progress -->
+      <div id="quizArea" class="hidden">
+        <div class="flex items-center justify-between mb-6">
+          <button onclick="endQuiz()" class="text-sky-500 font-black flex items-center gap-2 hover:underline">← خروج</button>
+          <div class="flex gap-3">
+            <div class="badge bg-sky-100 text-sky-700" id="qProgress">1/5</div>
+            <div class="badge bg-yellow-100 text-yellow-700 flex items-center gap-1"><span>⭐</span><span id="qScore">0</span></div>
+            <div class="badge bg-red-100 text-red-600 flex items-center gap-1" id="livesDisplay">❤️❤️❤️</div>
+          </div>
+        </div>
+
+        <!-- Progress bar for quiz -->
+        <div class="xp-bar-track h-2 mb-6">
+          <div class="xp-bar-fill h-2" id="quizProgressBar" style="width:0%"></div>
+        </div>
+
+        <div class="glass-card rounded-[3rem] p-8 shadow-2xl">
+          <p class="text-2xl font-black text-center text-gray-700 mb-8" id="qQuestion">...</p>
+
+          <!-- Quiz image -->
+          <div class="flex justify-center mb-8">
+            <div class="w-56 h-56 rounded-3xl border-4 border-sky-50 shadow-lg overflow-hidden flex items-center justify-center bg-gray-50" id="qImgWrap">
+              <div class="text-5xl animate-spin">⏳</div>
+            </div>
+          </div>
+
+          <!-- Options -->
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4" id="qOptions"></div>
+        </div>
+      </div>
+
+      <!-- Quiz End Screen -->
+      <div id="quizEnd" class="hidden text-center animate-pop">
+        <div class="glass-card rounded-[3rem] p-12 shadow-2xl max-w-md mx-auto">
+          <div class="text-8xl mb-4" id="endEmoji">🏆</div>
+          <h2 class="text-4xl font-black text-gray-800 mb-3" id="endTitle">أحسنت!</h2>
+          <p class="text-2xl text-gray-500 mb-2" id="endScore">—</p>
+          <p class="text-lg font-black text-yellow-500 mb-8" id="endXP">+0 XP مكسوبة!</p>
+          <div class="flex gap-4">
+            <button onclick="endQuiz()" class="flex-1 bg-sky-100 text-sky-600 font-black text-lg py-4 rounded-2xl btn-bounce">القائمة</button>
+            <button onclick="replayGame()" class="flex-1 bg-gradient-to-r from-green-400 to-emerald-500 text-white font-black text-lg py-4 rounded-2xl shadow-lg btn-bounce">مجدداً! 🔄</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===== STORIES TAB ===== -->
+    <div id="view-stories" class="hidden animate-slide-up">
+      <h2 class="text-4xl font-black text-center text-purple-600 mb-3">📚 قصص سحرية</h2>
+      <p class="text-center text-gray-400 font-bold mb-8">قصص إنجليزي مع ترجمة عربية 🌙</p>
+
+      <!-- Story Topics -->
+      <div id="storyTopics" class="grid grid-cols-2 md:grid-cols-3 gap-5 mb-6">
+        <div onclick="generateStory('animals')" class="story-card p-6 text-center shadow-xl">
+          <div class="text-5xl mb-3">🐾</div>
+          <p class="font-black text-xl text-yellow-800">حيوانات</p>
+          <p class="text-sm text-yellow-600 font-bold">Animals</p>
+        </div>
+        <div onclick="generateStory('space')" class="story-card p-6 text-center shadow-xl" style="background:linear-gradient(135deg,#ede9fe,#ddd6fe);border-color:#a78bfa">
+          <div class="text-5xl mb-3">🚀</div>
+          <p class="font-black text-xl text-purple-800">الفضاء</p>
+          <p class="text-sm text-purple-600 font-bold">Space</p>
+        </div>
+        <div onclick="generateStory('school')" class="story-card p-6 text-center shadow-xl" style="background:linear-gradient(135deg,#dcfce7,#bbf7d0);border-color:#4ade80">
+          <div class="text-5xl mb-3">🏫</div>
+          <p class="font-black text-xl text-green-800">المدرسة</p>
+          <p class="text-sm text-green-600 font-bold">School</p>
+        </div>
+        <div onclick="generateStory('food')" class="story-card p-6 text-center shadow-xl" style="background:linear-gradient(135deg,#ffedd5,#fed7aa);border-color:#fb923c">
+          <div class="text-5xl mb-3">🍕</div>
+          <p class="font-black text-xl text-orange-800">الطعام</p>
+          <p class="text-sm text-orange-600 font-bold">Food</p>
+        </div>
+        <div onclick="generateStory('family')" class="story-card p-6 text-center shadow-xl" style="background:linear-gradient(135deg,#fce7f3,#fbcfe8);border-color:#f472b6">
+          <div class="text-5xl mb-3">👨‍👩‍👧</div>
+          <p class="font-black text-xl text-pink-800">العائلة</p>
+          <p class="text-sm text-pink-600 font-bold">Family</p>
+        </div>
+        <div onclick="generateStory('adventure')" class="story-card p-6 text-center shadow-xl" style="background:linear-gradient(135deg,#cffafe,#a5f3fc);border-color:#22d3ee">
+          <div class="text-5xl mb-3">⚔️</div>
+          <p class="font-black text-xl text-cyan-800">المغامرة</p>
+          <p class="text-sm text-cyan-600 font-bold">Adventure</p>
+        </div>
+      </div>
+
+      <!-- Story Loading -->
+      <div id="storyLoading" class="hidden text-center py-16">
+        <div class="text-7xl animate-bounce mb-4">📖</div>
+        <p class="text-2xl font-black text-purple-500 animate-pulse">نكتب لك قصة خيالية...</p>
+      </div>
+
+      <!-- Story Display -->
+      <div id="storyDisplay" class="hidden glass-card rounded-[3rem] p-8 shadow-2xl">
+        <div class="flex items-center justify-between mb-6">
+          <button onclick="closeStory()" class="text-purple-500 font-black hover:underline">← قصص أخرى</button>
+          <button onclick="speakStory()" class="p-3 bg-purple-400 text-white rounded-xl shadow-md btn-bounce text-lg">🔊 استمع</button>
+        </div>
+        <h3 class="text-3xl font-black text-purple-700 mb-6 text-center" id="storyTitle">—</h3>
+        <div id="storyParagraphs" class="space-y-4"></div>
+        <div class="mt-8 pt-6 border-t-2 border-dashed border-purple-100">
+          <p class="text-purple-600 font-black mb-3">📝 كلمات جديدة تعلمتها:</p>
+          <div class="flex flex-wrap gap-2" id="storyVocab"></div>
+        </div>
+        <button onclick="generateQuizFromStory()" class="w-full mt-6 bg-gradient-to-r from-purple-400 to-pink-500 text-white font-black text-xl py-4 rounded-2xl shadow-lg btn-bounce">
+          🎮 العب على هذه القصة!
+        </button>
+      </div>
+    </div>
+
+    <!-- ===== PROGRESS TAB ===== -->
+    <div id="view-progress" class="hidden animate-slide-up">
+      <h2 class="text-4xl font-black text-center text-pink-600 mb-3">🏆 إنجازاتي</h2>
+      <p class="text-center text-gray-400 font-bold mb-8">كل تقدم يستحق فخر! 💪</p>
+
+      <!-- Stats Grid -->
+      <div class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-8">
+        <div class="glass-card rounded-[2rem] p-6 text-center shadow-lg kid-card">
+          <div class="text-4xl mb-2">⭐</div>
+          <p class="text-3xl font-black text-yellow-500" id="statXP">0</p>
+          <p class="text-gray-400 font-bold text-sm">مجموع XP</p>
+        </div>
+        <div class="glass-card rounded-[2rem] p-6 text-center shadow-lg kid-card">
+          <div class="text-4xl mb-2">📖</div>
+          <p class="text-3xl font-black text-sky-500" id="statWords">0</p>
+          <p class="text-gray-400 font-bold text-sm">كلمة تعلمتها</p>
+        </div>
+        <div class="glass-card rounded-[2rem] p-6 text-center shadow-lg kid-card">
+          <div class="text-4xl mb-2">🎮</div>
+          <p class="text-3xl font-black text-green-500" id="statGames">0</p>
+          <p class="text-gray-400 font-bold text-sm">لعبة لعبتها</p>
+        </div>
+        <div class="glass-card rounded-[2rem] p-6 text-center shadow-lg kid-card">
+          <div class="text-4xl mb-2">🔥</div>
+          <p class="text-3xl font-black text-orange-500" id="statStreak">0</p>
+          <p class="text-gray-400 font-bold text-sm">أيام متتالية</p>
+        </div>
+      </div>
+
+      <!-- Level Info -->
+      <div class="glass-card rounded-[3rem] p-8 shadow-xl mb-8">
+        <div class="flex items-center justify-between mb-4">
+          <div>
+            <p class="text-2xl font-black text-sky-600" id="progLevelName">المستوى 1 — المبتدئ</p>
+            <p class="text-gray-400 font-bold">استمر وستصل للقمة! 🚀</p>
+          </div>
+          <div class="text-6xl" id="progLevelEmoji">🐣</div>
+        </div>
+        <div class="xp-bar-track h-4 mb-2">
+          <div class="xp-bar-fill h-4" id="progXpBar" style="width:0%"></div>
+        </div>
+        <p class="text-gray-400 font-bold text-sm text-left" id="progXpLabel">0 / 100 XP للمستوى التالي</p>
+      </div>
+
+      <!-- Badges -->
+      <h3 class="text-2xl font-black text-gray-700 mb-4 text-right">🏅 الشارات</h3>
+      <div class="grid grid-cols-3 md:grid-cols-5 gap-4" id="badgesGrid"></div>
+    </div>
+
+  </main>
+
+  <!-- FEEDBACK OVERLAY (correct / wrong) -->
+  <div id="feedbackOverlay" class="hidden feedback-overlay">
+    <div class="text-9xl mb-6" id="feedbackIcon">✅</div>
+    <p class="text-6xl font-black text-white" id="feedbackText">صح!</p>
+    <p class="text-2xl font-bold text-white/80 mt-4" id="feedbackXPGain">+10 XP</p>
+  </div>
+
+</div><!-- end #app -->
+
+<script>
+// ============================================================
+//  STATE
+// ============================================================
+let state = {
+  xp: 0, level: 1, streak: 0, wordsLearned: 0, gamesPlayed: 0,
+  lastVisit: null, wordHistory: [], badges: [],
+  currentWord: null, quizLevel: 'EASY', quizQuestions: [],
+  quizIndex: 0, quizScore: 0, quizLives: 3,
+  settings: { geminiKey: '', claudeKey: '', aiProvider: 'gemini', speechSpeed: 1 }
+};
+
+const LEVELS = [
+  { name: 'المبتدئ', emoji: '🐣', xpNeeded: 100 },
+  { name: 'المتعلم', emoji: '📚', xpNeeded: 250 },
+  { name: 'المستكشف', emoji: '🔍', xpNeeded: 500 },
+  { name: 'المغامر', emoji: '⚔️', xpNeeded: 1000 },
+  { name: 'البطل', emoji: '🦸', xpNeeded: 2000 },
+  { name: 'الخبير', emoji: '🎓', xpNeeded: 4000 },
+  { name: 'الأسطورة', emoji: '🌟', xpNeeded: Infinity }
+];
+
+const ALL_BADGES = [
+  { id:'first_word', icon:'📖', name:'أول كلمة', desc:'تعلمت كلمتك الأولى', xpReq:0, wordsReq:1 },
+  { id:'ten_words', icon:'📚', name:'عاشق اللغة', desc:'10 كلمات مع بعض', xpReq:0, wordsReq:10 },
+  { id:'first_game', icon:'🎮', name:'لاعب المبتدئين', desc:'لعبت أول لعبة', xpReq:0, gamesReq:1 },
+  { id:'five_games', icon:'🕹️', name:'بطل الألعاب', desc:'5 ألعاب ناجحة', xpReq:0, gamesReq:5 },
+  { id:'xp100', icon:'⭐', name:'100 نجمة', desc:'جمعت 100 XP', xpReq:100, wordsReq:0 },
+  { id:'xp500', icon:'🌟', name:'500 نجمة', desc:'جمعت 500 XP', xpReq:500, wordsReq:0 },
+  { id:'streak3', icon:'🔥', name:'3 أيام نار', desc:'3 أيام متتالية', xpReq:0, streakReq:3 },
+  { id:'story1', icon:'📜', name:'راوي القصص', desc:'قرأت أول قصة', xpReq:0, storyReq:1 },
+];
+
+// ============================================================
+//  SAVE / LOAD
+// ============================================================
+function saveState() {
+  try { localStorage.setItem('lq_state', JSON.stringify(state)); } catch(e){}
+}
+function loadState() {
+  try {
+    const s = localStorage.getItem('lq_state');
+    if (s) { Object.assign(state, JSON.parse(s)); }
+  } catch(e){}
+  // Check streak
+  const today = new Date().toDateString();
+  if (state.lastVisit && state.lastVisit !== today) {
+    const diff = (new Date() - new Date(state.lastVisit)) / 86400000;
+    if (diff < 2) state.streak = (state.streak||0)+1;
+    else state.streak = 1;
+  } else if (!state.lastVisit) {
+    state.streak = 1;
+  }
+  state.lastVisit = today;
+  saveState();
+}
+
+// ============================================================
+//  XP & LEVEL
+// ============================================================
+function addXP(amount) {
+  state.xp += amount;
+  updateXPDisplay();
+  checkLevelUp();
+  checkBadges();
+  saveState();
+}
+function updateXPDisplay() {
+  const lvl = state.level - 1;
+  const lvlData = LEVELS[Math.min(lvl, LEVELS.length-1)];
+  const nextXP = lvlData.xpNeeded;
+  const prevXP = lvl > 0 ? LEVELS[lvl-1].xpNeeded : 0;
+  const pct = nextXP === Infinity ? 99 : Math.min(100, Math.round(((state.xp - prevXP)/(nextXP - prevXP))*100));
+
+  document.getElementById('headerXP').textContent = state.xp + ' XP';
+  document.getElementById('xpBarFill').style.width = pct + '%';
+  document.getElementById('xpLabel').textContent = `${state.xp} / ${nextXP === Infinity ? '∞' : nextXP} XP`;
+  document.getElementById('levelLabel').textContent = 'المستوى ' + state.level;
+  document.getElementById('streakCount').textContent = '🔥 ' + (state.streak||1) + ' يوم';
+
+  // Progress tab
+  const pXpBar = document.getElementById('progXpBar');
+  if(pXpBar) pXpBar.style.width = pct + '%';
+  const pLabel = document.getElementById('progXpLabel');
+  if(pLabel) pLabel.textContent = `${state.xp} / ${nextXP === Infinity ? '∞' : nextXP} XP للمستوى التالي`;
+  const pLvlName = document.getElementById('progLevelName');
+  const pLvlEmoji = document.getElementById('progLevelEmoji');
+  if(pLvlName) pLvlName.textContent = `المستوى ${state.level} — ${LEVELS[Math.min(state.level-1, LEVELS.length-1)].name}`;
+  if(pLvlEmoji) pLvlEmoji.textContent = LEVELS[Math.min(state.level-1, LEVELS.length-1)].emoji;
+
+  const statXP = document.getElementById('statXP');
+  if(statXP) {
+    statXP.textContent = state.xp;
+    document.getElementById('statWords').textContent = state.wordsLearned||0;
+    document.getElementById('statGames').textContent = state.gamesPlayed||0;
+    document.getElementById('statStreak').textContent = state.streak||1;
+  }
+}
+function checkLevelUp() {
+  const threshold = LEVELS[Math.min(state.level-1, LEVELS.length-2)].xpNeeded;
+  if (state.level < LEVELS.length && state.xp >= threshold) {
+    state.level++;
+    saveState();
+    showToast('🎉 ترقية!', `وصلت للمستوى ${state.level} — ${LEVELS[state.level-1].name}!`);
+    confetti();
+  }
+}
+function checkBadges() {
+  ALL_BADGES.forEach(b => {
+    if (state.badges.includes(b.id)) return;
+    let earned = false;
+    if (b.xpReq && state.xp >= b.xpReq) earned = true;
+    if (b.wordsReq && state.wordsLearned >= b.wordsReq) earned = true;
+    if (b.gamesReq && state.gamesPlayed >= b.gamesReq) earned = true;
+    if (b.streakReq && state.streak >= b.streakReq) earned = true;
+    if (b.storyReq && (state.storiesRead||0) >= b.storyReq) earned = true;
+    if (earned) {
+      state.badges.push(b.id);
+      saveState();
+      showToast(b.icon + ' شارة جديدة!', b.name + ' — ' + b.desc);
+    }
+  });
+  renderBadges();
+}
+function renderBadges() {
+  const grid = document.getElementById('badgesGrid');
+  if (!grid) return;
+  grid.innerHTML = ALL_BADGES.map(b => {
+    const earned = state.badges.includes(b.id);
+    return `<div class="glass-card rounded-[1.5rem] p-4 text-center shadow ${earned ? 'border-4 border-yellow-300' : 'opacity-40 grayscale'}">
+      <div class="text-4xl mb-2">${b.icon}</div>
+      <p class="font-black text-sm text-gray-700">${b.name}</p>
+      <p class="text-xs text-gray-400">${b.desc}</p>
+      ${earned ? '<p class="text-yellow-500 font-black text-xs mt-1">✅ مكتسب</p>' : '<p class="text-gray-300 text-xs mt-1">🔒</p>'}
+    </div>`;
+  }).join('');
+}
+
+// ============================================================
+//  TOAST
+// ============================================================
+function showToast(title, msg, icon='🏆') {
+  const t = document.getElementById('achievementToast');
+  document.getElementById('toastIcon').textContent = icon;
+  document.getElementById('toastTitle').textContent = title;
+  document.getElementById('toastMsg').textContent = msg;
+  t.classList.remove('hidden');
+  setTimeout(() => t.classList.add('hidden'), 3200);
+}
+
+// ============================================================
+//  CONFETTI
+// ============================================================
+function confetti() {
+  const colors = ['#ef4444','#f97316','#eab308','#22c55e','#3b82f6','#8b5cf6','#ec4899'];
+  for (let i = 0; i < 60; i++) {
+    const el = document.createElement('div');
+    el.className = 'confetti-piece';
+    el.style.left = Math.random()*100 + 'vw';
+    el.style.background = colors[Math.floor(Math.random()*colors.length)];
+    el.style.width = (8 + Math.random()*12) + 'px';
+    el.style.height = (8 + Math.random()*12) + 'px';
+    el.style.animationDelay = Math.random()*1.5 + 's';
+    el.style.animationDuration = (2 + Math.random()) + 's';
+    document.body.appendChild(el);
+    setTimeout(() => el.remove(), 4000);
+  }
+}
+
+// ============================================================
+//  SETTINGS
+// ============================================================
+function toggleSettings() {
+  const panel = document.getElementById('settingsPanel');
+  const overlay = document.getElementById('settingsOverlay');
+  const isOpen = panel.classList.contains('open');
+  if (isOpen) {
+    panel.classList.remove('open');
+    overlay.classList.add('hidden');
+  } else {
+    // Load current values
+    document.getElementById('geminiKey').value = state.settings.geminiKey || '';
+    document.getElementById('claudeKey').value = state.settings.claudeKey || '';
+    document.getElementById('aiProvider').value = state.settings.aiProvider || 'gemini';
+    document.getElementById('speechSpeed').value = state.settings.speechSpeed || 1;
+    panel.classList.add('open');
+    overlay.classList.remove('hidden');
+  }
+}
+function saveSettings() {
+  state.settings.geminiKey = document.getElementById('geminiKey').value.trim();
+  state.settings.claudeKey = document.getElementById('claudeKey').value.trim();
+  state.settings.aiProvider = document.getElementById('aiProvider').value;
+  state.settings.speechSpeed = parseFloat(document.getElementById('speechSpeed').value);
+  saveState();
+  toggleSettings();
+  showToast('✅ تم الحفظ', 'تم حفظ الإعدادات بنجاح!');
+}
+function resetXP() {
+  if (confirm('هتمسح كل النقاط والإنجازات؟')) {
+    state.xp = 0; state.level = 1; state.wordsLearned = 0;
+    state.gamesPlayed = 0; state.badges = []; state.wordHistory = [];
+    saveState(); updateXPDisplay(); renderBadges();
+    showToast('🗑️ تمت الإعادة', 'تمت إعادة تعيين كل شيء');
+    toggleSettings();
+  }
+}
+
+// ============================================================
+//  TAB NAVIGATION
+// ============================================================
+const TABS = ['dict','game','stories','progress'];
+const TAB_COLORS = {
+  dict: 'from-sky-400 to-blue-500',
+  game: 'from-yellow-400 to-orange-500',
+  stories: 'from-purple-400 to-violet-500',
+  progress: 'from-pink-400 to-rose-500'
+};
+const TAB_TEXT = { dict:'text-sky-400', game:'text-yellow-400', stories:'text-purple-400', progress:'text-pink-400' };
+
+function switchTab(tab) {
+  TABS.forEach(t => {
+    const view = document.getElementById('view-'+t);
+    const btn = document.getElementById('tab-'+t);
+    if (t === tab) {
+      view.classList.remove('hidden');
+      btn.classList.add('active');
+      btn.className = `tab-btn active flex-1 flex items-center justify-center gap-2 py-4 rounded-[2rem] font-black text-lg bg-gradient-to-r ${TAB_COLORS[t]} text-white`;
+    } else {
+      view.classList.add('hidden');
+      btn.className = `tab-btn flex-1 flex items-center justify-center gap-2 py-4 rounded-[2rem] font-black text-lg ${TAB_TEXT[t]} hover:bg-gray-50`;
+    }
+  });
+  if (tab === 'progress') { updateXPDisplay(); renderBadges(); }
+}
+
+// ============================================================
+//  AI SERVICE (Gemini + Claude)
+// ============================================================
+async function callGemini(prompt, schema) {
+  const key = state.settings.geminiKey || '';
+  if (!key) { showToast('⚠️ مفتاح مفقود','أضف Gemini API Key من الإعدادات'); throw new Error('No Gemini key'); }
+  const body = {
+    contents: [{ parts: [{ text: prompt }] }],
+    generationConfig: { temperature: 0.9, maxOutputTokens: 1024 }
+  };
+  if (schema) {
+    body.generationConfig.responseMimeType = 'application/json';
+    body.generationConfig.responseSchema = schema;
+  }
+  const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=${key}`, {
+    method: 'POST', headers: {'Content-Type':'application/json'}, body: JSON.stringify(body)
+  });
+  if (!res.ok) { const e = await res.json(); throw new Error(e.error?.message || 'Gemini error'); }
+  const data = await res.json();
+  return data.candidates?.[0]?.content?.parts?.[0]?.text || '';
+}
+
+async function callClaude(prompt) {
+  const key = state.settings.claudeKey || '';
+  if (!key) { showToast('⚠️ مفتاح مفقود','أضف Claude API Key من الإعدادات'); throw new Error('No Claude key'); }
+  const res = await fetch('https://api.anthropic.com/v1/messages', {
+    method: 'POST',
+    headers: { 'Content-Type':'application/json', 'x-api-key': key, 'anthropic-version':'2023-06-01' },
+    body: JSON.stringify({ model:'claude-sonnet-4-20250514', max_tokens:1024, messages:[{role:'user',content:prompt}] })
+  });
+  if (!res.ok) { const e = await res.json(); throw new Error(e.error?.message || 'Claude error'); }
+  const data = await res.json();
+  return data.content?.[0]?.text || '';
+}
+
+async function callAI(prompt, schema, forceProvider) {
+  const prov = forceProvider || state.settings.aiProvider || 'gemini';
+  if (prov === 'gemini') return await callGemini(prompt, schema);
+  if (prov === 'claude') return await callClaude(prompt);
+  // auto: try whichever key is available
+  if (state.settings.geminiKey) return await callGemini(prompt, schema);
+  if (state.settings.claudeKey) return await callClaude(prompt);
+  throw new Error('No API key configured');
+}
+
+// Gemini image generation
+async function generateImage(word) {
+  const key = state.settings.geminiKey;
+  if (!key) return null;
+  try {
+    const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/imagen-3.0-generate-001:predict?key=${key}`, {
+      method: 'POST', headers: {'Content-Type':'application/json'},
+      body: JSON.stringify({ instances:[{ prompt:`A vibrant, cute Pixar-style 3D cartoon of "${word}", white background, for young children, colorful, friendly` }], parameters:{ sampleCount:1, aspectRatio:'1:1' } })
+    });
+    if (!res.ok) throw new Error('img fail');
+    const data = await res.json();
+    const b64 = data.predictions?.[0]?.bytesBase64Encoded;
+    if (b64) return 'data:image/png;base64,' + b64;
+  } catch(e) { console.warn('Image gen failed:', e.message); }
+  // Fallback: DiceBear avatar
+  return `https://api.dicebear.com/9.x/bottts-neutral/svg?seed=${encodeURIComponent(word)}&backgroundColor=b6e3f4`;
+}
+
+// ============================================================
+//  DICTIONARY
+// ============================================================
+let currentWordData = null;
+
+async function lookupWord() {
+  const q = document.getElementById('dictInput').value.trim();
+  if (!q) return;
+  await doLookup(q);
+}
+async function quickLookup(word) {
+  document.getElementById('dictInput').value = word;
+  await doLookup(word);
+}
+
+async function doLookup(query) {
+  if (!state.settings.geminiKey && !state.settings.claudeKey) {
+    showToast('⚙️ الإعدادات', 'أضف API Key من الإعدادات أولاً', '⚙️');
+    toggleSettings();
+    return;
+  }
+
+  document.getElementById('dictResult').classList.add('hidden');
+  document.getElementById('dictLoading').classList.remove('hidden');
+  const provLabel = state.settings.aiProvider === 'claude' ? 'Claude 🤖' : 'Gemini ✨';
+  document.getElementById('aiProviderLabel').textContent = 'باستخدام ' + provLabel;
+  document.getElementById('searchIcon').textContent = '⏳';
+
+  try {
+    const prompt = `You are an English tutor for Arabic-speaking children aged 6-10.
+The user searched for: "${query}"
+Respond ONLY with a valid JSON object (no markdown, no extra text) with these exact fields:
+{
+  "english": "the English word",
+  "arabic": "الترجمة بالعربية",
+  "phonetic": "/fəˈnetɪk/",
+  "exampleEnglish": "A simple example sentence in English.",
+  "exampleArabic": "ترجمة الجملة بالعربية",
+  "funFact": "A fun fact or memory tip for kids in Arabic, max 20 words."
+}`;
+
+    let raw = await callAI(prompt);
+    // clean JSON from markdown fences
+    raw = raw.replace(/```json|```/g, '').trim();
+    const data = JSON.parse(raw);
+    currentWordData = data;
+
+    document.getElementById('wordEN').textContent = data.english || query;
+    document.getElementById('phoneticWord').textContent = data.phonetic || '';
+    document.getElementById('wordAR').textContent = data.arabic || '—';
+    document.getElementById('exEN').textContent = data.exampleEnglish || '—';
+    document.getElementById('exAR').textContent = data.exampleArabic || '—';
+
+    const ffBox = document.getElementById('funFactBox');
+    if (data.funFact) {
+      document.getElementById('funFact').textContent = data.funFact;
+      ffBox.classList.remove('hidden');
+    } else { ffBox.classList.add('hidden'); }
+
+    document.getElementById('wordImage').classList.add('hidden');
+    document.getElementById('imgLoading').style.display = 'flex';
+    document.getElementById('imgLoading').style.flexDirection = 'column';
+    document.getElementById('dictLoading').classList.add('hidden');
+    document.getElementById('dictResult').classList.remove('hidden');
+
+    // History
+    if (!state.wordHistory.includes(data.english)) {
+      state.wordHistory.unshift(data.english);
+      if (state.wordHistory.length > 20) state.wordHistory.pop();
+    }
+    state.wordsLearned = (state.wordsLearned || 0) + 1;
+    renderHistory();
+    addXP(15);
+    saveState();
+
+    // Load image async
+    const imgEl = document.getElementById('wordImage');
+    const imgLoadEl = document.getElementById('imgLoading');
+    generateImage(data.english).then(src => {
+      if (src) {
+        imgEl.src = src;
+        imgEl.onload = () => {
+          imgEl.classList.remove('hidden');
+          imgLoadEl.style.display = 'none';
+        };
+        imgEl.onerror = () => { imgLoadEl.innerHTML = '<span class="text-7xl">' + getWordEmoji(data.english) + '</span>'; };
+      }
+    });
+
+  } catch(e) {
+    console.error(e);
+    document.getElementById('dictLoading').classList.add('hidden');
+    showToast('❌ خطأ', e.message || 'حدث خطأ، تحقق من الـ API Key');
+  }
+  document.getElementById('searchIcon').textContent = '🔍';
+}
+
+function getWordEmoji(word) {
+  const map = {apple:'🍎',dog:'🐕',cat:'🐱',sun:'☀️',moon:'🌙',car:'🚗',house:'🏠',tree:'🌳',fish:'🐠',bird:'🐦',flower:'🌸',book:'📚',school:'🏫',happy:'😊',sad:'😢'};
+  return map[word.toLowerCase()] || '✨';
+}
+
+function renderHistory() {
+  const c = document.getElementById('wordHistory');
+  const s = document.getElementById('historySection');
+  if (!state.wordHistory.length) { s.classList.add('hidden'); return; }
+  s.classList.remove('hidden');
+  c.innerHTML = state.wordHistory.map(w => `<button class="word-chip" onclick="quickLookup('${w}')">${w}</button>`).join('');
+}
+
+// ============================================================
+//  TTS  (Web Speech API)
+// ============================================================
+function speak(text, lang) {
+  const utter = new SpeechSynthesisUtterance(text);
+  utter.lang = lang === 'ar' ? 'ar-SA' : 'en-US';
+  utter.rate = state.settings.speechSpeed || 0.85;
+  utter.pitch = 1.1;
+  speechSynthesis.cancel();
+  speechSynthesis.speak(utter);
+}
+function speakWord(lang) {
+  if (!currentWordData) return;
+  speak(lang === 'ar' ? currentWordData.arabic : currentWordData.english, lang);
+}
+function speakExample() {
+  if (!currentWordData) return;
+  speak(currentWordData.exampleEnglish, 'en');
+}
+
+// ============================================================
+//  VOICE INPUT
+// ============================================================
+function startVoice() {
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if (!SR) { showToast('😅 للأسف','متصفحك لا يدعم الصوت، جرب Chrome'); return; }
+  const r = new SR();
+  r.lang = 'ar-SA';
+  r.onstart = () => { document.getElementById('voiceBtn').textContent = '🔴'; document.getElementById('voiceBtn').classList.add('animate-pulse'); };
+  r.onend = () => { document.getElementById('voiceBtn').textContent = '🎤'; document.getElementById('voiceBtn').classList.remove('animate-pulse'); };
+  r.onresult = e => {
+    const t = e.results[0][0].transcript;
+    document.getElementById('dictInput').value = t;
+    doLookup(t);
+  };
+  r.start();
+}
+
+// ============================================================
+//  GAMES
+// ============================================================
+let currentQuizData = null;
+
+async function startGame(level) {
+  state.quizLevel = level;
+  state.quizIndex = 0;
+  state.quizScore = 0;
+  state.quizLives = 3;
+  currentQuizData = null;
+
+  document.getElementById('levelSelect').classList.add('hidden');
+  document.getElementById('quizLoading').classList.remove('hidden');
+  document.getElementById('quizArea').classList.add('hidden');
+  document.getElementById('quizEnd').classList.add('hidden');
+
+  try {
+    const xpPerQ = level === 'EASY' ? 10 : level === 'MEDIUM' ? 20 : 30;
+    const prompt = `Generate 5 fun English quiz questions for Arabic-speaking children, level: ${level}.
+Respond ONLY with a JSON array (no markdown). Each item:
+{"question":"...","options":["a","b","c","d"],"correctAnswer":"a","imageHint":"single English word for illustration"}
+Make questions appropriate and educational. Mix types: vocabulary, sentences, meanings.`;
+
+    let raw = await callAI(prompt);
+    raw = raw.replace(/```json|```/g, '').trim();
+    currentQuizData = JSON.parse(raw);
+    state.quizQuestions = currentQuizData;
+
+    document.getElementById('quizLoading').classList.add('hidden');
+    showQuestion();
+  } catch(e) {
+    console.error(e);
+    document.getElementById('quizLoading').classList.add('hidden');
+    document.getElementById('levelSelect').classList.remove('hidden');
+    showToast('❌ خطأ', e.message);
+  }
+}
+
+function showQuestion() {
+  const q = state.quizQuestions[state.quizIndex];
+  if (!q) { showQuizEnd(); return; }
+
+  document.getElementById('quizArea').classList.remove('hidden');
+
+  const total = state.quizQuestions.length;
+  document.getElementById('qProgress').textContent = `${state.quizIndex+1}/${total}`;
+  document.getElementById('qScore').textContent = state.quizScore;
+  document.getElementById('livesDisplay').textContent = '❤️'.repeat(state.quizLives) + '🖤'.repeat(3-state.quizLives);
+  document.getElementById('quizProgressBar').style.width = Math.round(((state.quizIndex)/total)*100) + '%';
+  document.getElementById('qQuestion').textContent = q.question;
+
+  // Options
+  const opts = document.getElementById('qOptions');
+  opts.innerHTML = q.options.map(opt =>
+    `<button class="quiz-opt" onclick="answerQuestion('${opt.replace(/'/g,"\\'")}', this)">${opt}</button>`
+  ).join('');
+
+  // Image
+  const wrap = document.getElementById('qImgWrap');
+  wrap.innerHTML = '<div class="text-5xl animate-spin">⏳</div>';
+  generateImage(q.imageHint || q.correctAnswer).then(src => {
+    if (src) wrap.innerHTML = `<img src="${src}" class="w-full h-full object-cover" />`;
+    else wrap.innerHTML = `<span class="text-6xl">${getWordEmoji(q.imageHint||q.correctAnswer)}</span>`;
+  });
+}
+
+function answerQuestion(ans, btn) {
+  const q = state.quizQuestions[state.quizIndex];
+  const correct = ans === q.correctAnswer;
+  const allBtns = document.querySelectorAll('.quiz-opt');
+  allBtns.forEach(b => b.disabled = true);
+
+  // Highlight
+  allBtns.forEach(b => {
+    if (b.textContent === q.correctAnswer) b.classList.add('correct');
+  });
+  if (!correct) { btn.classList.add('wrong'); }
+
+  const xpGain = state.quizLevel === 'EASY' ? 10 : state.quizLevel === 'MEDIUM' ? 20 : 30;
+
+  // Feedback overlay
+  const overlay = document.getElementById('feedbackOverlay');
+  overlay.classList.remove('hidden');
+  if (correct) {
+    overlay.style.background = 'rgba(34,197,94,0.95)';
+    document.getElementById('feedbackIcon').textContent = '🎉';
+    document.getElementById('feedbackText').textContent = 'ممتاز! صح!';
+    document.getElementById('feedbackXPGain').textContent = `+${xpGain} XP`;
+    state.quizScore++;
+    addXP(xpGain);
+    if (state.quizScore === state.quizQuestions.length) confetti();
+  } else {
+    overlay.style.background = 'rgba(239,68,68,0.92)';
+    document.getElementById('feedbackIcon').textContent = '😅';
+    document.getElementById('feedbackText').textContent = `الصح: ${q.correctAnswer}`;
+    document.getElementById('feedbackXPGain').textContent = 'حاول مرة أخرى!';
+    state.quizLives--;
+  }
+
+  setTimeout(() => {
+    overlay.classList.add('hidden');
+    state.quizIndex++;
+    if (state.quizLives <= 0) { showQuizEnd(); return; }
+    showQuestion();
+  }, 1600);
+}
+
+function showQuizEnd() {
+  document.getElementById('quizArea').classList.add('hidden');
+  document.getElementById('quizEnd').classList.remove('hidden');
+  state.gamesPlayed = (state.gamesPlayed||0) + 1;
+
+  const total = state.quizQuestions.length;
+  const score = state.quizScore;
+  const pct = Math.round((score/total)*100);
+  const xpTotal = score * (state.quizLevel === 'EASY' ? 10 : state.quizLevel === 'MEDIUM' ? 20 : 30);
+
+  let emoji = score === total ? '🏆' : score >= total*0.7 ? '🌟' : score >= total*0.5 ? '😊' : '💪';
+  let title = score === total ? 'مثالي يا بطل!' : score >= total*0.7 ? 'أحسنت!' : score >= total*0.5 ? 'كويس جداً!' : 'استمر!';
+
+  document.getElementById('endEmoji').textContent = emoji;
+  document.getElementById('endTitle').textContent = title;
+  document.getElementById('endScore').textContent = `${score} من ${total} إجابة صحيحة (${pct}%)`;
+  document.getElementById('endXP').textContent = `+${xpTotal} XP مكتسبة!`;
+  checkBadges();
+  saveState();
+  if (score === total) confetti();
+}
+
+function endQuiz() {
+  document.getElementById('quizArea').classList.add('hidden');
+  document.getElementById('quizEnd').classList.add('hidden');
+  document.getElementById('levelSelect').classList.remove('hidden');
+}
+function replayGame() {
+  document.getElementById('quizEnd').classList.add('hidden');
+  startGame(state.quizLevel);
+}
+
+// ============================================================
+//  STORIES
+// ============================================================
+let currentStory = null;
+
+async function generateStory(topic) {
+  if (!state.settings.geminiKey && !state.settings.claudeKey) {
+    showToast('⚙️ الإعدادات', 'أضف API Key من الإعدادات', '⚙️');
+    toggleSettings(); return;
+  }
+
+  document.getElementById('storyTopics').classList.add('hidden');
+  document.getElementById('storyLoading').classList.remove('hidden');
+  document.getElementById('storyDisplay').classList.add('hidden');
+
+  const topics = { animals:'animals and nature', space:'space and planets', school:'school and learning', food:'food and cooking', family:'family and home', adventure:'magical adventure and heroes' };
+
+  try {
+    const prompt = `Write a short children's story about "${topics[topic]}" for Arabic-speaking kids aged 6-10.
+Respond ONLY with JSON (no markdown):
+{
+  "title": "Story title in English",
+  "titleAR": "عنوان القصة بالعربية",
+  "paragraphs": [
+    {"en": "English paragraph 1.", "ar": "الترجمة بالعربي."},
+    {"en": "Paragraph 2.", "ar": "الفقرة الثانية."},
+    {"en": "Paragraph 3.", "ar": "الفقرة الثالثة."},
+    {"en": "Paragraph 4.", "ar": "الفقرة الرابعة."}
+  ],
+  "vocab": ["word1", "word2", "word3", "word4", "word5"]
+}
+Keep each paragraph 2-3 sentences. Use simple, friendly, fun English.`;
+
+    let raw = await callAI(prompt);
+    raw = raw.replace(/```json|```/g, '').trim();
+    currentStory = JSON.parse(raw);
+
+    document.getElementById('storyTitle').textContent = `${currentStory.titleAR} — ${currentStory.title}`;
+
+    const pDiv = document.getElementById('storyParagraphs');
+    pDiv.innerHTML = currentStory.paragraphs.map((p, i) => `
+      <div class="bg-white/70 rounded-2xl p-5 shadow-sm border-2 border-purple-50 animate-slide-up" style="animation-delay:${i*0.1}s">
+        <p class="text-lg font-bold text-gray-800 mb-2">${p.en}</p>
+        <p class="text-base text-purple-700 font-extrabold">${p.ar}</p>
+      </div>`).join('');
+
+    const vocabDiv = document.getElementById('storyVocab');
+    vocabDiv.innerHTML = (currentStory.vocab || []).map(w =>
+      `<button class="word-chip" onclick="quickLookup('${w}');switchTab('dict')">${w} 🔍</button>`).join('');
+
+    state.storiesRead = (state.storiesRead || 0) + 1;
+    addXP(25);
+    checkBadges();
+    saveState();
+
+    document.getElementById('storyLoading').classList.add('hidden');
+    document.getElementById('storyDisplay').classList.remove('hidden');
+  } catch(e) {
+    console.error(e);
+    document.getElementById('storyLoading').classList.add('hidden');
+    document.getElementById('storyTopics').classList.remove('hidden');
+    showToast('❌ خطأ', e.message);
+  }
+}
+
+function closeStory() {
+  document.getElementById('storyDisplay').classList.add('hidden');
+  document.getElementById('storyTopics').classList.remove('hidden');
+}
+
+function speakStory() {
+  if (!currentStory) return;
+  const text = currentStory.paragraphs.map(p => p.en).join(' ');
+  speak(text, 'en');
+}
+
+function generateQuizFromStory() {
+  if (!currentStory) return;
+  switchTab('game');
+  // Pre-fill the quiz based on story vocab
+  const vocab = currentStory.vocab || ['happy','cat','tree','sun','run'];
+  document.getElementById('levelSelect').scrollIntoView({ behavior:'smooth' });
+}
+
+// ============================================================
+//  INIT
+// ============================================================
+window.addEventListener('DOMContentLoaded', () => {
+  loadState();
+  updateXPDisplay();
+  renderBadges();
+  renderHistory();
+
+  // Welcome toast
+  if (state.wordsLearned === 0) {
+    setTimeout(() => showToast('👋 مرحباً!', 'أضف API Key من الإعدادات ⚙️ للبدء!', '🚀'), 1500);
+  } else {
+    setTimeout(() => showToast(`🔥 مرحباً مجدداً!`, `لديك ${state.xp} XP — استمر!`, LEVELS[Math.min(state.level-1,LEVELS.length-1)].emoji), 1000);
+  }
+});
+</script>
+</body>
+</html>
